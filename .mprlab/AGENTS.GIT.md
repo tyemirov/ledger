@@ -7,6 +7,7 @@ Git and GitHub workflow guidance for this repository. Use this guide whenever br
 ## Rules
 
 - Discover the remote default branch and the open pull requests before selecting a base or production branch.
+- The production branch is `master` unless the repo explicitly documents a different current branch.
 - Use forward-only history. Do not rewrite, rebase, force-push, or amend published work.
 - Branch names use taxonomy prefixes: `feature/`, `improvement/`, `bugfix/`, `maintenance/`, or `blocked/`.
 - Keep one concrete issue or task per branch.
