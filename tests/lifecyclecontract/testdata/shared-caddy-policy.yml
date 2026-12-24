@@ -3,11 +3,7 @@ release: v1.0.39
 service: caddy
 execution:
   timeouts:
-    startup: 1m
-    completion: 30m
-    readiness: 5m
     request: 30s
-    shutdown: 30s
   polling:
     initial: 1s
     maximum: 10s
