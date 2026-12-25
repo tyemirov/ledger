@@ -209,6 +209,39 @@ Format: `- [ ] [B042] (P1) {I007} Title`
 
 ## Improvements
 
+- [ ] [I031] (P1) Adopt versioned schema migrations for the ledger database
+  Goal: Ledger changes its persistent schema only through gormigrate schema migrations. New and existing databases get the same sequence of schema migrations.
+  Smith I016 makes versioned schema migrations mandatory for each Go application with a persistent database. The Governor normalizer warns that `go.mod` requires `gorm.io/gorm` without a direct `github.com/go-gormigrate/gormigrate/v2` requirement.
+  The Pingwin v1.2.0 deployment failed because GORM `AutoMigrate` ran only on an empty database.
+  The next Governor update adds these rules to `.mprlab/POLICY.md` and to the Persistence and Testing sections of `.mprlab/AGENTS.GO.md`.
+  Smith I017 adds a shared schema migration runner and schema check to `tyemirov/utils`. If that package is released before this work starts, use it.
+  Database inventory:
+  - Ledger database: `service.database_url` (`DATABASE_URL`, private input `database-url`). The production database is in volume `ledger-data`, mounted at `/srv/data`. It holds the 8 `pkg/gormstore` models.
+  - llm-proxy migrates the `pkg/gormstore` models `LedgerAccount`, `LedgerEntry`, and `Reservation` into its own management database. That database belongs to the llm-proxy inventory.
+  Current schema code:
+  - `prepareSchema` in `cmd/credit/main.go` rejects the obsolete `accounts` table, sets engine settings with raw statements, and runs `AutoMigrate` for the 8 models.
+  - No migration history and no schema check exist.
+  - The I025 conversion renamed `accounts` to `ledger_accounts` and changed columns and constraints in place. Thus the live index and constraint names can differ from a new database.
+  Requirements:
+  - Record the database inventory in a source-controlled document.
+  - Before adoption, make the schemas of all live databases in the inventory equal.
+  - Set the baseline schema to that live schema, with its index and constraint names. Include each orphaned column, which is a column that the live database has and the current models do not declare.
+  - In the first schema migration, use frozen model copies of the baseline schema. On a database without application tables, make the baseline schema. On a database with the baseline tables, run the schema check against the baseline schema.
+  - Remove the orphaned columns in a later schema migration.
+  - Remove the `AutoMigrate` call and the obsolete `accounts` check from `prepareSchema`. Do not call ORM schema synchronization outside a schema migration.
+  - Export a frozen migration list for the `pkg/gormstore` tables that embedded users such as llm-proxy own. Do not call `AutoMigrate` in `pkg/gormstore`.
+  - Apply the pending schema migrations and the schema check in one transaction. If the schema check finds a difference, roll back the transaction.
+  - The `ledger-api` service (`ledgerd`, `cmd/credit`) is the one process that applies the schema migrations. No other process opens the database.
+  - Start and serve requests when the database is unavailable or fails the schema check. Until the schema check succeeds, each database operation fails with an error that names the database and the cause.
+  - If the database is unavailable or a schema migration fails, try the schema migrations again at the next connection attempt.
+  - Do not add down migrations.
+  Validation:
+  - In unit tests, make a new database only through the schema migrations. Then run the schema check. The test must fail when a model changes without a schema migration.
+  - Apply the schema migrations to a copy of the baseline schema with its rows. Verify that the rows stay.
+  - Apply the other schema migration tests in the Testing section of `.mprlab/AGENTS.GO.md`.
+  - Verify that the Governor normalizer gives no schema migration warning for `go.mod`.
+  - Run `make ci`.
+
 - [x] [I030] (P1) Use the explicit shared theme control contract
   Goal: Complete the repository part of shared I010.
   Requirements: The quadrant retains all four palette modes. The header and footer use the same catalog and storage key.
@@ -222,7 +255,7 @@ Format: `- [ ] [B042] (P1) {I007} Title`
   The September 15 migration preserved 15 accounts, 53 entries, and all balances across three tenants.
   Live gRPC checks verified every existing balance. The old tenant IDs and static credentials were rejected.
   Remove the temporary command, implementation, tests, and operator instructions.
-  Keep normal startup rejection of the obsolete schema. Preserve the verified database backups.
+  Keep normal startup rejection of the obsolete schema.
   Verify the public CLI rejects the removed command and run complete CI.
   Resolved: The temporary implementation and command are removed. The public CLI regression and complete CI passed.
 
@@ -307,8 +340,7 @@ Format: `- [ ] [B042] (P1) {I007} Title`
   - Assign each legacy tenant to an operator-approved UserAccount.
   - Generate one canonical tenant UUID and one tenant credential for each legacy tenant.
   - Preserve every Ledger account, ledger entry, reservation, balance, timestamp, metadata value, and idempotency key.
-  - Stop Ledger writes before the database snapshot and migration.
-  - Create and verify a recoverable database snapshot before mutation.
+  - Stop Ledger writes before the migration.
   - Store the migration mapping in one private mode-0600 operator file.
   - Keep private mapping values out of Git, logs, plans, receipts, and issue records.
   - Use GORM for each migration transaction and schema change.
@@ -330,8 +362,7 @@ Format: `- [ ] [B042] (P1) {I007} Title`
   - Record the production migration and client verification results without secret values.
   Validation:
   - Run `make ci` after the last source change.
-  - Run the migration against a private copy of the production database before production mutation.
-  - Verify the copy contains the canonical schema and no legacy `accounts` table.
+  - Verify the production database contains the canonical schema and no legacy `accounts` table after migration.
   - Verify the production operator action uses the exact released Ledger artifact.
   - Record current account, entry, reservation, and balance values immediately before production migration.
   - Compare each recorded value with the canonical database after migration.

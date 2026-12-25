@@ -141,7 +141,7 @@ Use Node.js and npm for the browser checks. The frontend targets install their d
 The Go lint target installs its declared analyzers for the active toolchain.
 Use Docker for browser-server, local runtime, and Pages artifact integration checks.
 Use Bash, curl, and OpenSSL for the local runtime scripts.
-Use the installed `mprlab-gateway` command for lifecycle planning and operations.
+Use the installed `fwd` command for lifecycle planning and operations.
 
 ```bash
 make fmt

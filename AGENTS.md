@@ -37,10 +37,10 @@ All rules for validation, error handling, invariants, and “confident programmi
 
 ### Build & Test Commands
 
-- Use the repository `Makefile` for local automation. Invoke `make test`, `make lint`, `make ci`, or other documented targets instead of running ad-hoc tool commands.
+- Use the repository `Makefile` for local automation. Invoke `make test`, `make lint`, or other documented focused targets instead of running ad-hoc tool commands.
 - `make test` runs the canonical test suite for the active stack.
 - `make lint` enforces linting rules before code review.
-- `make ci` mirrors the GitHub Actions workflow. Use the final validation gate in `.mprlab/POLICY.md`, including equivalent pull-request CI.
+- `make ci` is the full CI gate. Run `make ci` only as the mandatory full CI authority in `.mprlab/POLICY.md` allows.
 
 ### Retry-Safe Release Lifecycle
 
@@ -57,12 +57,9 @@ All rules for validation, error handling, invariants, and “confident programmi
 
 ### Testing Philosophy
 
-- Use test-driven development with an inverted test pyramid.
-- We **strive for 100% test coverage**, achieved primarily through integration/black-box suites whose scenarios are exhaustive enough to exercise all meaningful branches and error paths.
-- For CLI and backend services, tests compile or run the real program/CLI entrypoints, capture exit codes and output (stdout/stderr, files, side effects), and assert against those observable results—not internal functions.
-- For web/UI, tests run the app and backing web server, drive flows through the browser, and assert against the rendered page, DOM state, events, and other user-visible behavior.
-- Use focused unit tests for complex algorithms, calculations, and isolated logic when useful.
-- Require integration coverage of public behavior for product acceptance.
+- Apply the [test pyramid](.mprlab/POLICY.md#test-pyramid).
+- Cover business behavior and measure coverage with fast, deterministic unit tests in the routine development and CI lane.
+- Write the integration tests that the [core policy](.mprlab/POLICY.md) requires. Select a separate end-to-end check when a critical user journey needs evidence.
 
 ## Tech Stack Guides
 
@@ -92,10 +89,13 @@ Root `AGENTS.md` is the agent entrypoint. Shared rules live under `.mprlab/`.
 
 Read `.mprlab/POLICY.md` for every task.
 Read the following files only when their condition applies.
-Read each selected guide in full before its first applicable action.
+Open each selected guide and read its full contents before acting. If the output is truncated, read the remaining chunks.
+Follow required references at every depth, including Markdown links and named files in prose or tables. Apply the conditions in each document. A scoped reference selects the named section or record.
+Resolve relative links from the document that contains them and explicit repository paths from the repository root. Reuse content already read in this context, including when a link leads back to it.
+Before the dependent action, apply the requirements you found. If a required reference is unavailable, identify it and the affected action, and continue independent work.
 
 - Before edits: `.mprlab/PLANNING.md`.
-- For technical prose: `.mprlab/AGENTS.DOCS.md` and `.mprlab/TERMINOLOGY.md`.
+- Before editing repository technical prose: `.mprlab/AGENTS.DOCS.md` and `.mprlab/TERMINOLOGY.md`.
 - For explicitly required ASD-STE100 compliance: `.mprlab/AGENTS.STE.md`.
 - For application onboarding or user-interface behavior: `.mprlab/AGENTS.PRODUCT.md`.
 - For deployment manifests, release, publication, deployment, or native preparation: `.mprlab/AGENTS.DEPLOYMENT.md`.
