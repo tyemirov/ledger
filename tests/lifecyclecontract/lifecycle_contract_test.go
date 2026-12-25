@@ -30,7 +30,7 @@ func TestVersionlessLifecycleContract(testingContext *testing.T) {
 `)
 	requireCurrentContractYAML(testingContext, "owner", manifest["owner"], `ledger`)
 	lifecycle := currentContractMap(testingContext, manifest["lifecycle"])
-	requireCurrentContractYAML(testingContext, "lifecycle.defaults", lifecycle["defaults"], `timeouts: {startup: 30s, completion: 30m, readiness: 30s, request: 15s, shutdown: 5s}`)
+	requireCurrentContractYAML(testingContext, "lifecycle.defaults", lifecycle["defaults"], `timeouts: {request: 15s}`)
 	requireCurrentContractYAML(testingContext, "lifecycle.operations", lifecycle["operations"], `
 - {name: app_lifecycle.repository_read, polling: {initial: 1s, maximum: 5s, increment: 0s, multiplier: 2, attempt_limit: 360}}
 - {name: app-release, polling: {initial: 1s, maximum: 5s, increment: 0s, multiplier: 2, attempt_limit: 360}}
@@ -41,9 +41,8 @@ func TestVersionlessLifecycleContract(testingContext *testing.T) {
 	artifacts := currentContractMap(testingContext, manifest["artifacts"])
 	requireCurrentContractYAML(testingContext, "artifacts.container_images", artifacts["container_images"], `[{id: ledger-image, build: {context: ., dockerfile: Dockerfile, platforms: [linux/amd64, linux/arm64]}}]`)
 	requireCurrentContractYAML(testingContext, "artifacts.web_bundles", artifacts["web_bundles"], `[{id: frontend, format: directory, source: {kind: container, context: ., dockerfile: Dockerfile, target: pages}}]`)
-	publications := currentContractMap(testingContext, manifest["publications"])
-	requireCurrentContractYAML(testingContext, "publications.ghcr", publications["ghcr"], `images: [{id: ledger-image, artifact: ledger-image, repository: ghcr.io/tyemirov/ledger}]`)
-	requireCurrentContractYAML(testingContext, "publications.github_pages", publications["github_pages"], `sites: [{id: frontend, artifact: frontend, repository: tyemirov/ledger, branch: gh-pages, domain: ledger.mprlab.com, marker: {path: /.mprlab-release.json}}]`)
+	resources := currentContractMap(testingContext, manifest["resources"])
+	requireCurrentContractYAML(testingContext, "resources.ghcr", resources["ghcr"], `repositories: [{id: ledger-image, existing: {repository: ghcr.io/tyemirov/ledger}}]`)
 	targets := currentContractMap(testingContext, manifest["targets"])
 	requireCurrentContractYAML(testingContext, "targets.access", targets["access"], `hosts: [{host: tutosh, elevation_password: {input: deploy-sudo-password-tutosh}}]`)
 	compose := currentContractMap(testingContext, targets["docker_compose"])
@@ -63,7 +62,7 @@ func TestVersionlessLifecycleContract(testingContext *testing.T) {
 		testingContext.Fatal("exactly one ledger-api service is required")
 	}
 	service := currentContractDeclaration(testingContext, project["services"], "ledger-api")
-	requireCurrentContractYAML(testingContext, "ledger-api.image", service["image"], `publication: ledger-image`)
+	requireCurrentContractYAML(testingContext, "ledger-api.image", service["image"], `{artifact: ledger-image, binding: ledger-image, registry: ledger-image}`)
 	requireCurrentContractYAML(testingContext, "ledger-api.placement", service["placement"], `group: gateway
 cardinality: one`)
 	requireCurrentContractYAML(testingContext, "ledger-api.environment", service["environment"], `
@@ -93,7 +92,7 @@ cardinality: one`)
   listener: https
   operations:
   - name: app-deploy
-    timeouts: {startup: 1m, completion: 30m, readiness: 5m, request: 30s, shutdown: 30s}
+    timeouts: {request: 30s}
     polling: {initial: 1s, maximum: 10s, increment: 1s, multiplier: 2, attempt_limit: 200}
   tls: {mode: automatic}
   handlers:
@@ -103,7 +102,7 @@ cardinality: one`)
   - {id: browser-config, path_prefix: /config-ui.yaml, upstream: ledger.http}
   - {id: health, path_prefix: /healthz, upstream: ledger.http}
 `)
-	requireCurrentContractYAML(testingContext, "targets.github_pages", targets["github_pages"], `sites: [{id: frontend, publication: frontend, url: https://ledger.mprlab.com/}]`)
+	requireCurrentContractYAML(testingContext, "targets.github_pages", targets["github_pages"], `sites: [{id: frontend, snapshot: {artifact: frontend, binding: frontend, repository: tyemirov/ledger, branch: gh-pages, domain: ledger.mprlab.com, marker: {path: /.mprlab-release.json}}, url: https://ledger.mprlab.com/}]`)
 	if _, err := os.Stat(filepath.Join(repositoryRoot, ".mprlab", "release.yml")); !os.IsNotExist(err) {
 		testingContext.Fatalf("obsolete release policy file remains: %v", err)
 	}
@@ -244,7 +243,7 @@ func currentManifestContract(t *testing.T, content []byte) map[string]any {
 		keys = append(keys, key)
 	}
 	slices.Sort(keys)
-	expected := []string{"artifacts", "environment", "lifecycle", "owner", "publications", "release", "targets"}
+	expected := []string{"artifacts", "environment", "lifecycle", "owner", "release", "resources", "targets"}
 	if !reflect.DeepEqual(keys, expected) {
 		t.Fatalf("selected manifest root keys=%v want=%v", keys, expected)
 	}

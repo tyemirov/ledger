@@ -54,7 +54,7 @@ It validates the tracked manifest through the installed runtime without publicat
 ## Selected manifest
 
 [.mprlab/deploy/resources.yml](../.mprlab/deploy/resources.yml) is the only tracked production declaration.
-It uses the versionless contract with `owner`, `release`, `lifecycle`, `artifacts`, `publications`, and `targets`.
+It uses the versionless contract with `owner`, `release`, `lifecycle`, `resources`, `artifacts`, and `targets`.
 Its release policy selects SemVer.
 
 The manifest declares a multi-platform Go container and a static frontend bundle.
@@ -66,11 +66,11 @@ The manifest retires `mprlab-nginx-gateway/ledger-api`. The declaration leaves t
 ### Shared Caddy execution policy
 
 The `api` route declares an `app-deploy` execution policy for shared Caddy configuration.
-It matches the [published Caddy declaration in iRoom v1.0.39](https://github.com/MarcoPoloResearchLab/iRoom/blob/v1.0.39/.mprlab/deploy/resources.yml).
+Its request timeout and retry settings match the [published Caddy declaration in iRoom v1.0.39](https://github.com/MarcoPoloResearchLab/iRoom/blob/v1.0.39/.mprlab/deploy/resources.yml).
 Gateway requires the route and shared service to use the same configuration policy.
-The comparison includes effective timeouts and retry settings.
+The comparison includes the effective request timeout and retry settings.
 
-The route uses a 30-second request timeout and a five-minute readiness timeout.
+The route uses a 30-second request timeout.
 Ledger runtime and other lifecycle scopes continue to use their application settings.
 A `deployment_graph.configuration_policy_conflict` stops planning before runtime changes when these shared configuration settings differ.
 

@@ -39,11 +39,7 @@ mprlab_resources:
             enabled: true
         defaults:
             timeouts:
-                completion: 30m
-                readiness: 30s
                 request: 15s
-                shutdown: 5s
-                startup: 30s
         observations:
             http:
                 - expected_status: 200
@@ -82,23 +78,14 @@ mprlab_resources:
         private_inputs:
             operations: []
     owner: ledger
-    publications:
-        ghcr:
-            images:
-                - artifact: ledger-image
-                  id: ledger-image
-                  repository: ghcr.io/tyemirov/ledger
-        github_pages:
-            sites:
-                - artifact: frontend
-                  branch: gh-pages
-                  domain: ledger.mprlab.com
-                  id: frontend
-                  marker:
-                    path: /.mprlab-release.json
-                  repository: tyemirov/ledger
     release:
         scheme: semver
+    resources:
+        ghcr:
+            repositories:
+                - existing:
+                    repository: ghcr.io/tyemirov/ledger
+                  id: ledger-image
     targets:
         access:
             hosts:
@@ -188,7 +175,9 @@ mprlab_resources:
                           value: https://ledger-api.mprlab.com
                       id: ledger-api
                       image:
-                        publication: ledger-image
+                        artifact: ledger-image
+                        binding: ledger-image
+                        registry: ledger-image
                       mounts:
                         - read_only: false
                           target: /srv/data
@@ -212,7 +201,14 @@ mprlab_resources:
         github_pages:
             sites:
                 - id: frontend
-                  publication: frontend
+                  snapshot:
+                    artifact: frontend
+                    binding: frontend
+                    branch: gh-pages
+                    domain: ledger.mprlab.com
+                    marker:
+                        path: /.mprlab-release.json
+                    repository: tyemirov/ledger
                   url: https://ledger.mprlab.com/
         ingress:
             caddy:
@@ -238,17 +234,13 @@ mprlab_resources:
                       listener: https
                       operations:
                         - name: app-deploy
-                          timeouts:
-                              startup: 1m
-                              completion: 30m
-                              readiness: 5m
-                              request: 30s
-                              shutdown: 30s
                           polling:
-                              initial: 1s
-                              maximum: 10s
-                              increment: 1s
-                              multiplier: 2
-                              attempt_limit: 200
+                            attempt_limit: 200
+                            increment: 1s
+                            initial: 1s
+                            maximum: 10s
+                            multiplier: 2
+                          timeouts:
+                            request: 30s
                       tls:
                         mode: automatic
