@@ -37,11 +37,10 @@ Docker and container guidance for this repository. Use this guide only when Dock
 
 ## Validation
 
-- Apply the proportional test sequence in `.mprlab/POLICY.md`. Use integration tests for the changed public contract.
-- Use dependency injection for integration scenarios that are difficult to reproduce.
-- Keep the product logic under test real.
+- Apply the test pyramid in `.mprlab/POLICY.md`.
+- Write the required integration tests for service code that runs behind a container boundary. Use build and structural checks for Dockerfile and Compose edits.
 - Use `.mprlab/POLICY.md` for validation.
 - During the change, run the smallest container target that validates the changed contract.
 - Build the image locally when Dockerfile changes affect runtime behavior.
-- Run the service or container smoke test when available.
+- Select a service or container smoke test when the task needs runtime evidence.
 - Confirm exposed ports, health checks, volumes, and env variables match the documented deployment contract.
