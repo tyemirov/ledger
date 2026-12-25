@@ -11,7 +11,7 @@ export CI=1 GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1
 export GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_COUNT=0
 
 repository_root="$(cd "$(dirname "$0")/.." && pwd -P)"
-gateway_command="${MPRLAB_GATEWAY_EXECUTABLE:-mprlab-gateway}"
+gateway_command="${FWD_EXECUTABLE:-fwd}"
 fixture_workspace="$(mktemp -d)"
 trap 'rm -rf "$fixture_workspace"' EXIT
 fixture_workspace="$(cd "$fixture_workspace" && pwd -P)"
@@ -19,7 +19,7 @@ fixture_root="$fixture_workspace/application"
 fixture_origin="$fixture_workspace/origin.git"
 fixture_transport="$fixture_workspace/git-transport.sh"
 plan_log="$fixture_workspace/plan.log"
-export MPRLAB_GATEWAY_OPERATOR_ROOT="$fixture_workspace/operator"
+export FWD_OPERATOR_ROOT="$fixture_workspace/operator"
 mkdir -p "$fixture_root"
 
 # Plan current tracked bytes through real Git and a local provider transport.

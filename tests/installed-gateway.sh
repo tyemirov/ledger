@@ -34,7 +34,7 @@ int main(int argc, char **argv) {
     if (getcwd(directory, sizeof(directory)) == NULL) return 1;
     printf("cwd=%s\n", directory);
     for (int index = 1; index < argc; index++) printf("arg=%s\n", argv[index]);
-    const char *operator_root = getenv("MPRLAB_GATEWAY_OPERATOR_ROOT");
+    const char *operator_root = getenv("FWD_OPERATOR_ROOT");
     printf("operator=%s\n", operator_root == NULL ? "" : operator_root);
     if (getenv("TEST_GATEWAY_FAILURE") != NULL) {
         fprintf(stderr, "gateway fixture failure\n");
@@ -43,17 +43,17 @@ int main(int argc, char **argv) {
     return 0;
 }
 C
-cc "$fixture_root/gateway.c" -o "$runtime_bin/mprlab-gateway"
-unset MPRLAB_GATEWAY_EXECUTABLE MAKEFLAGS MFLAGS TEST_GATEWAY_FAILURE
-export MPRLAB_GATEWAY_OPERATOR_ROOT="$fixture_root/operator with spaces"
+cc "$fixture_root/gateway.c" -o "$runtime_bin/fwd"
+unset FWD_EXECUTABLE MAKEFLAGS MFLAGS TEST_GATEWAY_FAILURE
+export FWD_OPERATOR_ROOT="$fixture_root/operator with spaces"
 
 for operation in release publish deploy; do
   expected="$(printf 'cwd=%s\narg=%s\narg=--app-root\narg=%s\noperator=%s' \
-    "$application_root" "$operation" "$application_root" "$MPRLAB_GATEWAY_OPERATOR_ROOT")"
+    "$application_root" "$operation" "$application_root" "$FWD_OPERATOR_ROOT")"
   for selection in path explicit; do
     arguments=()
     if [ "$selection" = explicit ]; then
-      arguments+=("MPRLAB_GATEWAY_EXECUTABLE=$runtime_bin/mprlab-gateway")
+      arguments+=("FWD_EXECUTABLE=$runtime_bin/fwd")
       command_path="$tools_bin"
     else
       command_path="$runtime_bin:$tools_bin"
@@ -77,7 +77,7 @@ for operation in release publish deploy; do
   for selection in path explicit; do
     arguments=()
     if [ "$selection" = explicit ]; then
-      arguments+=("MPRLAB_GATEWAY_EXECUTABLE=$fixture_root/missing runtime")
+      arguments+=("FWD_EXECUTABLE=$fixture_root/missing runtime")
     fi
     status=0
     PATH="$tools_bin" "$make_command" --no-print-directory -s -C "$application_root" "$operation" "${arguments[@]}" > "$fixture_root/missing.log" 2>&1 || status=$?

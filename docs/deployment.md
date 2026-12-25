@@ -22,10 +22,10 @@ Application clients do accounting operations through tenant-authenticated gRPC.
 
 ## Lifecycle commands
 
-Install the released `mprlab-gateway` runtime and add its command directory to `PATH`.
-Use `MPRLAB_GATEWAY_EXECUTABLE` to select an explicit installed command path.
-Keep operator inventory and private configuration under `MPRLAB_GATEWAY_OPERATOR_ROOT`.
-The default operator root is `$HOME/.config/mprlab-gateway`.
+Install the released `fwd` runtime and add its command directory to `PATH`.
+Use `FWD_EXECUTABLE` to select an explicit installed command path.
+Keep operator inventory and private configuration under `FWD_OPERATOR_ROOT`.
+The default operator root is `$HOME/.config/fwd`.
 
 Run the complete application pipeline with this command:
 

@@ -46,7 +46,7 @@ int main(int argc, char **argv) {
  for (size_t index = 0; index < sizeof(bindings) / sizeof(bindings[0]); index++) {
   if (strstr(content, bindings[index]) == NULL) return 98;
  }
- const char *operator_root = getenv("MPRLAB_GATEWAY_OPERATOR_ROOT");
+ const char *operator_root = getenv("FWD_OPERATOR_ROOT");
  if (operator_root == NULL || strstr(operator_root, "/operator") == NULL) return 99;
  execlp("git", "git", "-C", argv[3], "ls-remote", "origin", (char *)0);
  return 92;
@@ -82,7 +82,7 @@ int main(int argc, char **argv) {
 			"MPRLAB_TAUTH_PROVISIONING_CREDENTIALS=ambient-credential",
 			"TAUTH_GOOGLE_CLIENT_ID=ambient-client",
 			"TAUTH_JWT_SIGNING_KEY=ambient-key",
-			"MPRLAB_GATEWAY_OPERATOR_ROOT=ambient-operator",
+			"FWD_OPERATOR_ROOT=ambient-operator",
 		}},
 	} {
 		testingContext.Run(scenario.name, func(testingContext *testing.T) {
@@ -94,7 +94,7 @@ int main(int argc, char **argv) {
 					command.Env = append(command.Env, value)
 				}
 			}
-			command.Env = append(command.Env, "CI=1", "MPRLAB_GATEWAY_EXECUTABLE="+gateway, "LEDGER_PLAN_TRAP_MARKER="+marker)
+			command.Env = append(command.Env, "CI=1", "FWD_EXECUTABLE="+gateway, "LEDGER_PLAN_TRAP_MARKER="+marker)
 			command.Env = append(command.Env, scenario.environment...)
 			output, err := command.CombinedOutput()
 			if _, markerErr := os.Stat(marker); !os.IsNotExist(markerErr) {
